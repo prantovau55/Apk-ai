@@ -1,0 +1,6 @@
+{
+  "name": "APK Build",
+  "description": "PRANTO VAU – AI-powered Android APK Builder workspace featuring Link/HTML/PHP/Python project builders, live WebView preview, static security scanner, APK inspector, and Gemini AI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

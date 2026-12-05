@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">APK Build</string>
+    <string name="cd_pv_logo">PRANTO VAU PV Logo</string>
+    <string name="cd_hero_banner">PRANTO VAU AI APK Builder Studio</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+</resources>

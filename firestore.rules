@@ -1,0 +1,306 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'sadhonlakra142@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+             data.role in ['USER', 'ADMIN'] &&
+             data.accountStatus in ['ACTIVE', 'SUSPENDED'] &&
+             (!('buildServerUrl' in data) || (data.buildServerUrl is string && data.buildServerUrl.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidApkProject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 60 &&
+             data.packageName is string && data.packageName.size() >= 3 && data.packageName.size() <= 120 &&
+             data.projectType in ['LINK', 'PHP', 'HTML', 'PYTHON', 'AI_GENERATED'] &&
+             data.sourceUrl is string && data.sourceUrl.size() <= 500 &&
+             data.phpServerUrl is string && data.phpServerUrl.size() <= 500 &&
+             data.htmlEntryFile is string && data.htmlEntryFile.size() <= 120 &&
+             data.pythonFramework in ['KIVY', 'BEEWARE', 'NONE'] &&
+             data.versionName is string && data.versionName.size() >= 1 && data.versionName.size() <= 30 &&
+             data.versionCode is int && data.versionCode >= 1 && data.versionCode <= 999999 &&
+             data.themePrimaryHex is string && data.themePrimaryHex.size() >= 4 && data.themePrimaryHex.size() <= 12 &&
+             data.themeAccentHex is string && data.themeAccentHex.size() >= 4 && data.themeAccentHex.size() <= 12 &&
+             data.splashEnabled is bool &&
+             data.navigationBarEnabled is bool &&
+             data.statusBarEnabled is bool &&
+             data.orientation in ['PORTRAIT', 'LANDSCAPE', 'AUTO'] &&
+             data.permissions is list && data.permissions.size() <= 15 &&
+             (data.permissions.size() == 0 || data.permissions[0] is string) &&
+             data.description is string && data.description.size() <= 400 &&
+             data.sourceFileCount is int && data.sourceFileCount >= 0 && data.sourceFileCount <= 10000 &&
+             data.securityStatus in ['NOT_SCANNED', 'PASSED', 'WARNINGS', 'BLOCKED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBuildJob(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128 &&
+             data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 60 &&
+             data.packageName is string && data.packageName.size() >= 3 && data.packageName.size() <= 120 &&
+             data.buildType in ['WEBVIEW_LINK', 'PHP_CLIENT', 'HTML_WEBVIEW', 'PYTHON_APK', 'CUSTOM_CONFIG'] &&
+             data.serverUrl is string && data.serverUrl.size() <= 300 &&
+             data.remoteJobId is string && data.remoteJobId.size() <= 128 &&
+             data.status in ['CONFIGURED', 'QUEUED', 'BUILDING', 'COMPLETED', 'FAILED'] &&
+             data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+             data.apkDownloadUrl is string && data.apkDownloadUrl.size() <= 500 &&
+             data.apkSha256 is string && data.apkSha256.size() <= 128 &&
+             data.logSummary is string && data.logSummary.size() <= 2000 &&
+             data.errorMessage is string && data.errorMessage.size() <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSecurityScan(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.targetName is string && data.targetName.size() >= 1 && data.targetName.size() <= 160 &&
+             data.targetType in ['APK', 'ZIP', 'HTML', 'PHP', 'PYTHON'] &&
+             data.riskLevel in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] &&
+             data.findingsCount is int && data.findingsCount >= 0 && data.findingsCount <= 1000 &&
+             data.findingsSummary is string && data.findingsSummary.size() <= 2000 &&
+             data.passedZipSlipCheck is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAuditLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.action is string && data.action.size() >= 1 && data.action.size() <= 100 &&
+             data.actorEmail is string && data.actorEmail.size() <= 150 &&
+             data.details is string && data.details.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidServerSettings(data) {
+      return data.defaultBuildServerUrl is string && data.defaultBuildServerUrl.size() <= 300 &&
+             data.enforceHttpsOnly is bool &&
+             data.maxUploadSizeMb is int && data.maxUploadSizeMb >= 1 && data.maxUploadSizeMb <= 500 &&
+             data.rateLimitPerMinute is int && data.rateLimitPerMinute >= 1 && data.rateLimitPerMinute <= 1000 &&
+             data.maintenanceMode is bool &&
+             data.minSupportedAppVersion is string && data.minSupportedAppVersion.size() >= 1 && data.minSupportedAppVersion.size() <= 30 &&
+             data.updatedByEmail is string && data.updatedByEmail.size() <= 150 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'role', 'accountStatus', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'role', 'accountStatus', 'buildServerUrl', 'createdAt', 'updatedAt']) &&
+                       (incoming().role == 'USER' || isAdmin()) &&
+                       incoming().accountStatus == 'ACTIVE' &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'accountStatus', 'buildServerUrl', 'updatedAt'])) ||
+                         (request.auth.uid == userId &&
+                          incoming().role == existing().role &&
+                          incoming().accountStatus == existing().accountStatus &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'buildServerUrl', 'updatedAt']))
+                       );
+
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /projects/{projectId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(projectId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(projectId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'appName', 'packageName', 'projectType', 'sourceUrl', 'phpServerUrl',
+                           'htmlEntryFile', 'pythonFramework', 'versionName', 'versionCode', 'themePrimaryHex',
+                           'themeAccentHex', 'splashEnabled', 'navigationBarEnabled', 'statusBarEnabled',
+                           'orientation', 'permissions', 'description', 'sourceFileCount', 'securityStatus',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'appName', 'packageName', 'projectType', 'sourceUrl', 'phpServerUrl',
+                           'htmlEntryFile', 'pythonFramework', 'versionName', 'versionCode', 'themePrimaryHex',
+                           'themeAccentHex', 'splashEnabled', 'navigationBarEnabled', 'statusBarEnabled',
+                           'orientation', 'permissions', 'description', 'sourceFileCount', 'securityStatus',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidApkProject(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(projectId) &&
+                         (request.auth.uid == userId || isAdmin()) &&
+                         isValidApkProject(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'appName', 'packageName', 'projectType', 'sourceUrl', 'phpServerUrl',
+                           'htmlEntryFile', 'pythonFramework', 'versionName', 'versionCode', 'themePrimaryHex',
+                           'themeAccentHex', 'splashEnabled', 'navigationBarEnabled', 'statusBarEnabled',
+                           'orientation', 'permissions', 'description', 'sourceFileCount', 'securityStatus',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(projectId) && (request.auth.uid == userId || isAdmin());
+      }
+
+      match /builds/{buildId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(buildId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(buildId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'projectId', 'appName', 'packageName', 'buildType', 'serverUrl',
+                           'remoteJobId', 'status', 'progressPercent', 'apkDownloadUrl', 'apkSha256',
+                           'logSummary', 'errorMessage', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'projectId', 'appName', 'packageName', 'buildType', 'serverUrl',
+                           'remoteJobId', 'status', 'progressPercent', 'apkDownloadUrl', 'apkSha256',
+                           'logSummary', 'errorMessage', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidBuildJob(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(buildId) &&
+                         isValidBuildJob(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt && (
+                           isAdmin() ||
+                           (request.auth.uid == userId &&
+                            !(existing().status in ['COMPLETED', 'FAILED']) &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'remoteJobId', 'status', 'progressPercent', 'apkDownloadUrl', 'apkSha256',
+                              'logSummary', 'errorMessage', 'updatedAt'
+                            ]))
+                         );
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(buildId) && (request.auth.uid == userId || isAdmin());
+      }
+
+      match /scans/{scanId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(scanId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(scanId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'targetName', 'targetType', 'riskLevel', 'findingsCount',
+                           'findingsSummary', 'passedZipSlipCheck', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'targetName', 'targetType', 'riskLevel', 'findingsCount',
+                           'findingsSummary', 'passedZipSlipCheck', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSecurityScan(incoming());
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(scanId) && (request.auth.uid == userId || isAdmin());
+      }
+
+      match /audit_logs/{logId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(logId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(logId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'action', 'actorEmail', 'details', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'action', 'actorEmail', 'details', 'createdAt']) &&
+                         isValidAuditLog(incoming());
+
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(logId);
+      }
+    }
+
+    match /server_settings/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidId(docId) &&
+                       incoming().keys().hasAll([
+                         'defaultBuildServerUrl', 'enforceHttpsOnly', 'maxUploadSizeMb',
+                         'rateLimitPerMinute', 'maintenanceMode', 'minSupportedAppVersion',
+                         'updatedByEmail', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'defaultBuildServerUrl', 'enforceHttpsOnly', 'maxUploadSizeMb',
+                         'rateLimitPerMinute', 'maintenanceMode', 'minSupportedAppVersion',
+                         'updatedByEmail', 'updatedAt'
+                       ]) &&
+                       isValidServerSettings(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(docId) &&
+                       isValidServerSettings(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'defaultBuildServerUrl', 'enforceHttpsOnly', 'maxUploadSizeMb',
+                         'rateLimitPerMinute', 'maintenanceMode', 'minSupportedAppVersion',
+                         'updatedByEmail', 'updatedAt'
+                       ]);
+
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account metadata, role, and optional remote build server URL.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "buildServerUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "email", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "ApkProject": {
+      "title": "ApkProject",
+      "description": "User-configured APK builder project specification (Link, PHP, HTML, Python, or AI generated).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "appName": { "type": "string" },
+        "packageName": { "type": "string" },
+        "projectType": { "type": "string", "enum": ["LINK", "PHP", "HTML", "PYTHON", "AI_GENERATED"] },
+        "sourceUrl": { "type": "string" },
+        "phpServerUrl": { "type": "string" },
+        "htmlEntryFile": { "type": "string" },
+        "pythonFramework": { "type": "string", "enum": ["KIVY", "BEEWARE", "NONE"] },
+        "versionName": { "type": "string" },
+        "versionCode": { "type": "integer" },
+        "themePrimaryHex": { "type": "string" },
+        "themeAccentHex": { "type": "string" },
+        "splashEnabled": { "type": "boolean" },
+        "navigationBarEnabled": { "type": "boolean" },
+        "statusBarEnabled": { "type": "boolean" },
+        "orientation": { "type": "string", "enum": ["PORTRAIT", "LANDSCAPE", "AUTO"] },
+        "permissions": { "type": "array" },
+        "description": { "type": "string" },
+        "sourceFileCount": { "type": "integer" },
+        "securityStatus": { "type": "string", "enum": ["NOT_SCANNED", "PASSED", "WARNINGS", "BLOCKED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "appName", "packageName", "projectType", "sourceUrl", "phpServerUrl",
+        "htmlEntryFile", "pythonFramework", "versionName", "versionCode", "themePrimaryHex",
+        "themeAccentHex", "splashEnabled", "navigationBarEnabled", "statusBarEnabled",
+        "orientation", "permissions", "description", "sourceFileCount", "securityStatus",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "BuildJob": {
+      "title": "BuildJob",
+      "description": "Cloud build server job or exported bundle record with logs and integrity digest.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "appName": { "type": "string" },
+        "packageName": { "type": "string" },
+        "buildType": { "type": "string", "enum": ["WEBVIEW_LINK", "PHP_CLIENT", "HTML_WEBVIEW", "PYTHON_APK", "CUSTOM_CONFIG"] },
+        "serverUrl": { "type": "string" },
+        "remoteJobId": { "type": "string" },
+        "status": { "type": "string", "enum": ["CONFIGURED", "QUEUED", "BUILDING", "COMPLETED", "FAILED"] },
+        "progressPercent": { "type": "integer" },
+        "apkDownloadUrl": { "type": "string" },
+        "apkSha256": { "type": "string" },
+        "logSummary": { "type": "string" },
+        "errorMessage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "projectId", "appName", "packageName", "buildType", "serverUrl",
+        "remoteJobId", "status", "progressPercent", "apkDownloadUrl", "apkSha256",
+        "logSummary", "errorMessage", "createdAt", "updatedAt"
+      ]
+    },
+    "SecurityScan": {
+      "title": "SecurityScan",
+      "description": "Static security scan result for uploaded APK, ZIP, HTML, PHP, or Python sources.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["APK", "ZIP", "HTML", "PHP", "PYTHON"] },
+        "riskLevel": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "findingsCount": { "type": "integer" },
+        "findingsSummary": { "type": "string" },
+        "passedZipSlipCheck": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "targetName", "targetType", "riskLevel", "findingsCount",
+        "findingsSummary", "passedZipSlipCheck", "createdAt", "updatedAt"
+      ]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable security and build action audit log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "action", "actorEmail", "details", "createdAt"]
+    },
+    "ServerSettings": {
+      "title": "ServerSettings",
+      "description": "Admin-managed global build server and security policy settings.",
+      "type": "object",
+      "properties": {
+        "defaultBuildServerUrl": { "type": "string" },
+        "enforceHttpsOnly": { "type": "boolean" },
+        "maxUploadSizeMb": { "type": "integer" },
+        "rateLimitPerMinute": { "type": "integer" },
+        "maintenanceMode": { "type": "boolean" },
+        "minSupportedAppVersion": { "type": "string" },
+        "updatedByEmail": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "defaultBuildServerUrl", "enforceHttpsOnly", "maxUploadSizeMb",
+        "rateLimitPerMinute", "maintenanceMode", "minSupportedAppVersion",
+        "updatedByEmail", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and account status."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ApkProject" },
+      "description": "User-owned APK builder projects."
+    },
+    "/users/{userId}/builds/{buildId}": {
+      "schema": { "$ref": "#/entities/BuildJob" },
+      "description": "User-owned cloud build jobs and exported bundle history."
+    },
+    "/users/{userId}/scans/{scanId}": {
+      "schema": { "$ref": "#/entities/SecurityScan" },
+      "description": "User-owned static security scan reports."
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable user action audit log."
+    },
+    "/server_settings/{docId}": {
+      "schema": { "$ref": "#/entities/ServerSettings" },
+      "description": "Global admin-controlled build server and security settings."
+    }
+  }
+}
